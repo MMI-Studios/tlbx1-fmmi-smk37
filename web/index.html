@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FMMI · SMK-37</title><link rel="stylesheet" href="hardware.css">
+<style>body{background:#111118;color:#f6f1ff;font:16px system-ui;margin:24px}header,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:20px 0}button,input{font:inherit}button{padding:8px 14px}a{color:#c53bff}details{max-width:900px;line-height:1.6}</style>
+<header><h1>FMMI</h1><span>Two-operator FM · SMK-37</span><button id="start">Enable audio</button><span id="status">Simulator not started</span></header>
+<div class="actions"><button id="panic" disabled>Close / release</button><button id="save" disabled>Export project</button><label>Import project <input id="load" type="file" accept=".json" disabled></label></div>
+<div class="sim-scroll"><div id="hardware"></div></div>
+<details open><summary>Controls</summary><p>PARA + arrows: sound banks. Faders: amp ADSR. Shift + Pad 5: envelope view. FX: distortion, chorus, delay/reverb sends, track level/pan and glide. Shift + REPEAT: Hold. Shift + ARP: randomize; Shift + Pad 6: masks. Shift + PARA: modulation controls. GLOBE + arrows: Audio, Timing, Engine. Shift + GLOBE: Home.</p>
+<p>SEQ: eight lanes of 128 steps. Arrows: pages; Shift + arrows: lanes. Pads toggle steps; hold pad + K1 edits note. PLAY toggles transport. Default four shared voices; Global Audio K2 sets 1–8. Global Engine K2 selects mono/poly. Mod wheel sets index; pitch wheel bends ±2 semitones. Sound changes apply to subsequent notes, preserving each sounding voice's parameter snapshot.</p>
+<p>Host-tested candidate; hardware load and output remain unverified. Device saving, step parameter locks, recording, arp and scale/chord modes are not implemented. Browser exports save the complete implemented project.</p></details>
+<script type="module" src="app.js"></script></html>
