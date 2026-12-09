@@ -31,14 +31,26 @@ modulator detune. Shift + Pad 6 opens randomization masks; arrows select banks.
 Knob right includes, left excludes. Shift + ARP randomizes included sound fields.
 Frequency/output start excluded; effects have separate controls, not masks.
 
-GLOBE toggles Global/previous view. Arrows select Audio, Timing, Engine and
-Overload (Left once from Audio reaches Overload), as on Animate:
+GLOBE toggles Global/previous view. Arrows select Audio, Timing, Engine, MIDI, About and
+Overload (Left once from Audio reaches Overload, twice About, three times MIDI):
 - Audio: K1 master (127 unity), K2 shared voice allocation limit 1–8; also
   synth rate, AUDIO % CPU, active voices and LATE BUFFERS.
 - Timing: K1 tempo 30–300; length/division, HELD KEYS, SHED VOICES (always 0:
   no automatic voice removal) and RENDER/IRQ/OTHER microseconds per buffer.
 - Engine: K1 Hold, K2 mono/poly (changing mode/limit releases current voices),
   wheel use, loaded preset number and CPU1 ONLINE/JOBS/TIMEOUTS.
+- MIDI: K1 **MIDI CHANNEL** 1–16 (send channel for keys, wheels and sustain;
+  default 1), K2 **MIDI CLOCK** INT / MIDI IN, K3 **TRANSPORT** OFF / ON. MIDI IN:
+  the sequencer steps every 6 incoming clock ticks (sixteenths) and TEMPO follows
+  the measured beat; with no clock, a playing sequence waits. TRANSPORT ON: MIDI
+  Start restarts from step 1 (on the next tick with MIDI clock), Continue resumes,
+  Stop stops. Same behaviour as Animate. These three are not saved: they return
+  to 1 / INT / OFF at power-on. In FL Studio enable the keyboard's MIDI output
+  and Send master sync. Keyboard -> computer MIDI is sent but does not yet
+  arrive (open USB issue, see animate-firmware/docs/USB_MIDI_OUT_INVESTIGATION.md).
+- About (read-only): TLBX-1 FMMI, version, build number, firmware ID SMK-37_984, MMI Studios /
+  Richard Bakos, credits (based on Melodee by Leo Kuroshita; SMK port by
+  ChanceTheMaker), license GPL-3.0, tlbx.mmistudios.io.
 - Overload: the first buffer that crossed the overload budget since boot
   (total/render/scan/USB/other µs, voices, limit, scanner IRQs), read-only.
 Hardware-only values show -- in the simulator.

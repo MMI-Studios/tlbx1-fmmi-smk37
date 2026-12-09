@@ -1,5 +1,9 @@
 # TLBX FMMI for SMK-37 Pro
 
+![Static Badge](https://img.shields.io/badge/Version-0.1.0-orange)
+
+See [CHANGELOG.md](CHANGELOG.md) for consolidated changes and current MIDI/updater limitations.
+
 A standalone two-operator FM instrument, ported from TLBX's desktop FMMI
 equations to C on the working SMK audio/USB/scanner platform.
 

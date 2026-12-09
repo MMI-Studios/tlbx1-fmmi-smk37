@@ -26,7 +26,8 @@ shedding.
   128-step loops. Desktop active-page-derived independent loop lengths, lane
   enable counts, per-step sound/gate overrides and arrangements are not ported.
 - Host key release/Hold/sustain drive gates; desktop keybed triggers use timed
-  gates. Voice snapshots preserve poly sound parameters until the next note.
+  gates. Sound edits reach sounding voices live (next 32-frame block); each
+  voice keeps only its own pitch. (Previously snapshotted until the next note.)
 - Sixteen compiled-in factory presets (six with sequences), browsed with
   PATCH; see CONTROLS.md. Their levels were balanced on the host to peak about
   −12 to −23 dBFS (three-note chords or the sequence), not on hardware.

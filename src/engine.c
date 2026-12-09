@@ -18,7 +18,11 @@ float fe_note(unsigned n){float f=8.1757989f;for(unsigned i=0;i<n&&i<128;i++)f*=
 float fe_wave(unsigned w,float phase){if(w==0){float x=phase*512;unsigned i=(unsigned)x;return ve_sine[i]+(ve_sine[i+1]-ve_sine[i])*(x-i);}if(w==1){float x=phase-.5f;if(x<0)x=-x;return 1-4*x;}if(w==2)return 2*phase-1;if(w==3)return phase<.5f?1:-1;return 0;}
 static float sat(float x){float sign=x<0?-1:1;x*=sign;if(x>=8)return sign;float t=x*128;unsigned i=(unsigned)t;return sign*(fe_tanh[i]+(fe_tanh[i+1]-fe_tanh[i])*(t-i));}
 void fe_init(fe_engine *e){unsigned char*p=(unsigned char*)e;for(unsigned i=0;i<sizeof *e;i++)p[i]=0;for(unsigned i=0;i<FE_COUNT;i++)e->param[i]=fe_defaults[i];e->limit=4;e->poly=1;}
-int fe_set(fe_engine *e,unsigned p,float v){if(p>=FE_COUNT||!(v>=fe_min[p]&&v<=fe_max[p]))return 0;if(p==FE_CW||p==FE_MW||p==FE_MODE)v=(float)(unsigned)v;if(p==FE_MOD&&e->param[FE_MODE]==1&&v>16)return 0;e->param[p]=v;if(p==FE_MODE&&v==1&&e->param[FE_MOD]>16)e->param[FE_MOD]=16;return 1;}
+int fe_set(fe_engine *e,unsigned p,float v){if(p>=FE_COUNT||!(v>=fe_min[p]&&v<=fe_max[p]))return 0;if(p==FE_CW||p==FE_MW||p==FE_MODE)v=(float)(unsigned)v;if(p==FE_MOD&&e->param[FE_MODE]==1&&v>16)return 0;e->param[p]=v;if(p==FE_MODE&&v==1&&e->param[FE_MOD]>16)e->param[FE_MOD]=16;
+ /* Live edits: sounding voices (held notes and sequenced lanes) take the new value
+  * at their next 32-frame block. FE_FREQ stays per voice: it holds the note's pitch. */
+ for(unsigned i=0;i<FE_VOICES;i++)if(e->v[i].stage){if(p!=FE_FREQ)e->v[i].p[p]=e->param[p];if(p==FE_MODE)e->v[i].p[FE_MOD]=e->param[FE_MOD];}
+ return 1;}
 void fe_on(fe_engine *e,unsigned owner,unsigned note){unsigned count=e->poly?e->limit:1,idx=0;for(unsigned i=0;i<count;i++){if(!e->v[i].stage){idx=i;break;}if(e->v[i].env<e->v[idx].env||(e->v[i].env==e->v[idx].env&&e->v[i].clock<e->v[idx].clock))idx=i;}
  fe_voice*v=&e->v[idx];float previous=v->freq;unsigned was=v->stage;v->car=v->mod=v->last=v->env=0;v->stage=1;v->pos=0;v->owner=owner;v->clock=++e->clock;v->down=1;v->target=fe_note(note);v->freq=!e->poly&&was&&e->glide>0?previous:v->target;for(unsigned p=0;p<FE_COUNT;p++)v->p[p]=e->param[p];
  /* MIDI pitch replaces the base frequency, as in desktop keybed triggers. */
