@@ -10,6 +10,12 @@ const p=new Processor({processorOptions:{module}});
 const save=()=>{p.command(['save']);return messages.findLast(m=>m.type==='project').data;};
 const tap=b=>{p.command(['button',b,1,0]);p.command(['button',b,0,0]);};
 const initial=save(),changed=structuredClone(initial);
+assert.equal(messages.find(m=>m.type==='meta').ranges[8][1],1);
+const legacy=structuredClone(initial);legacy.version=1;delete legacy.locks;legacy.params[8]=600;
+p.command(['load',legacy]);assert.equal(save().params[8],1);assert.equal(legacy.params[8],600);
+p.command(['param',8,.125]);assert.equal(save().params[8],.125);
+p.command(['param',8,2000]);assert.equal(save().params[8],.125);
+p.command(['load',initial]);
 changed.params[4]=1;changed.params[5]=2;changed.params[11]=0;changed.params[12]=0;changed.params[13]=127;
 changed.steps[1023]=70;changed.settings=[93,1,1,65535,100,8];changed.fx=[12,30,40,50,104,0,0];
 p.command(['load',changed]);assert.deepEqual(save(),{...changed,params:changed.params.map(Math.fround)});
@@ -22,3 +28,19 @@ p.command(['button',0,1,0]);tap(3);const first=save();tap(3);assert.notDeepEqual
 tap(11);p.command(['button',0,1,0]);tap(15);p.command(['button',0,0,0]);assert.equal(messages.at(-1).state.ui.lane,1);
 tap(1);assert(messages.at(-1).state.buttonLights&(1<<16));tap(1);assert(!(messages.at(-1).state.buttonLights&(1<<16)));
 console.log('FMMI WASM: bounded eight-note FX audio, project round-trip/rejection, lane/parameter navigation, LEDs and randomization passed');
+
+// Automation round-trip, strict atomic rejection and legacy removal of stale locks.
+p.command(['lock',1023,8,.637,1]);p.command(['lock',0,5,1.234,1]);
+const motion=save();assert.equal(motion.version,2);assert.equal(motion.locks.length,2);
+p.command(['load',initial]);assert.equal(save().locks.length,0);
+p.command(['load',motion]);assert.deepEqual(save(),motion);
+for(const locks of [[[1024,8,.1]],[[0,8,NaN]],[[0,4,.5]],[[0,8,.1],[0,8,.2]],[[0,1,440]]]){
+ const before=save();p.command(['load',{...motion,locks}]);assert.equal(messages.at(-1).type,'error');assert.deepEqual(save(),before);
+}
+p.command(['load',legacy]);assert.equal(save().locks.length,0);assert.equal(save().params[8],1);
+tap(2);assert(messages.at(-1).state.recording);assert(messages.at(-1).state.buttonLights&(1<<17));tap(2);
+console.log('FMMI automation: v2 round-trip, invalid-lock atomic rejection, v1 migration and REC LED passed');
+
+
+const {checkPatchStorage}=await import('./patch_worklet_check.mjs');
+checkPatchStorage(p,messages);

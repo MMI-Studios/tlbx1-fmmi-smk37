@@ -15,8 +15,8 @@ typedef struct {
  uint8_t poly;
  uint16_t tempo;
  uint8_t length;
- const uint8_t (*seq)[32];
+ const uint8_t (*seq)[128];
 } fp_preset;
-#define FP_COUNT 16u
+#define FP_COUNT 64u
 extern const fp_preset fp_presets[FP_COUNT];
 #endif

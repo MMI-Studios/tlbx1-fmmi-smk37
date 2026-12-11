@@ -9,7 +9,7 @@
 #include "saturation_table.h"
 const float fe_defaults[FE_COUNT]={0,220,0,0,0,220,0,800,0,0,.5f,63,63,63,63,100};
 const float fe_min[FE_COUNT]={0,10,-1200,0,0,.1f,-1200,0,0,0,0,0,0,0,0,0};
-const float fe_max[FE_COUNT]={3,20000,1200,3,1,20000,1200,3000,2000,1,1.5f,127,127,127,127,100};
+const float fe_max[FE_COUNT]={3,20000,1200,3,1,20000,1200,3000,1,1,1.5f,127,127,127,127,100};
 const char *const fe_labels[FE_COUNT]={"CAR WAVE","CAR HZ","CAR CENTS","MOD WAVE","MOD MODE","MOD HZ/RATIO","MOD CENTS","INDEX HZ","FEEDBACK","DRIVE","LEVEL","ATTACK","DECAY","SUSTAIN","RELEASE","PROB %"};
 static float bound(float x,float lo,float hi){return x<lo?lo:x>hi?hi:x;}
 /* exp2 over [-1,1], sixth-order Taylor on its fractional exponent. */
@@ -21,12 +21,18 @@ void fe_init(fe_engine *e){unsigned char*p=(unsigned char*)e;for(unsigned i=0;i<
 int fe_set(fe_engine *e,unsigned p,float v){if(p>=FE_COUNT||!(v>=fe_min[p]&&v<=fe_max[p]))return 0;if(p==FE_CW||p==FE_MW||p==FE_MODE)v=(float)(unsigned)v;if(p==FE_MOD&&e->param[FE_MODE]==1&&v>16)return 0;e->param[p]=v;if(p==FE_MODE&&v==1&&e->param[FE_MOD]>16)e->param[FE_MOD]=16;
  /* Live edits: sounding voices (held notes and sequenced lanes) take the new value
   * at their next 32-frame block. FE_FREQ stays per voice: it holds the note's pitch. */
- for(unsigned i=0;i<FE_VOICES;i++)if(e->v[i].stage){if(p!=FE_FREQ)e->v[i].p[p]=e->param[p];if(p==FE_MODE)e->v[i].p[FE_MOD]=e->param[FE_MOD];}
+ for(unsigned i=0;i<FE_VOICES;i++)if(e->v[i].stage){if(p!=FE_FREQ&&!(e->v[i].locked&(1u<<p)))e->v[i].p[p]=e->param[p];if(e->v[i].p[FE_MODE]==1&&e->v[i].p[FE_MOD]>16)e->v[i].p[FE_MOD]=16;}
  return 1;}
-void fe_on(fe_engine *e,unsigned owner,unsigned note){unsigned count=e->poly?e->limit:1,idx=0;for(unsigned i=0;i<count;i++){if(!e->v[i].stage){idx=i;break;}if(e->v[i].env<e->v[idx].env||(e->v[i].env==e->v[idx].env&&e->v[i].clock<e->v[idx].clock))idx=i;}
- fe_voice*v=&e->v[idx];float previous=v->freq;unsigned was=v->stage;v->car=v->mod=v->last=v->env=0;v->stage=1;v->pos=0;v->owner=owner;v->clock=++e->clock;v->down=1;v->target=fe_note(note);v->freq=!e->poly&&was&&e->glide>0?previous:v->target;for(unsigned p=0;p<FE_COUNT;p++)v->p[p]=e->param[p];
+void fe_on_params(fe_engine *e,unsigned owner,unsigned note,const float *params,unsigned locks){unsigned count=e->poly?e->limit:1,idx=0;for(unsigned i=0;i<count;i++){if(!e->v[i].stage){idx=i;break;}if(e->v[i].env<e->v[idx].env||(e->v[i].env==e->v[idx].env&&e->v[i].clock<e->v[idx].clock))idx=i;}
+ fe_voice*v=&e->v[idx];float previous=v->freq;unsigned was=v->stage;v->car=v->mod=v->last=v->env=0;v->stage=1;v->pos=0;v->owner=owner;v->clock=++e->clock;v->down=1;v->locked=locks;v->target=fe_note(note);v->freq=!e->poly&&was&&e->glide>0?previous:v->target;for(unsigned p=0;p<FE_COUNT;p++)v->p[p]=params[p];
  /* MIDI pitch replaces the base frequency, as in desktop keybed triggers. */
  v->p[FE_FREQ]=v->target;
+}
+void fe_on(fe_engine *e,unsigned owner,unsigned note){fe_on_params(e,owner,note,e->param,0);}
+void fe_owner_params(fe_engine*e,unsigned owner,const float*p,unsigned mask){
+ for(unsigned i=0;i<FE_VOICES;i++){fe_voice*v=&e->v[i];if(v->stage&&v->down&&v->owner==owner){
+  v->locked=mask;for(unsigned k=0;k<FE_COUNT;k++)if(k!=FE_FREQ)v->p[k]=p[k];
+ }}
 }
 void fe_off(fe_engine *e,unsigned owner){for(unsigned i=0;i<FE_VOICES;i++)if(e->v[i].owner==owner)e->v[i].down=0;}
 void fe_release(fe_engine *e){for(unsigned i=0;i<FE_VOICES;i++){e->v[i].down=0;if(e->v[i].stage){e->v[i].stage=4;e->v[i].pos=0;}}}

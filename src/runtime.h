@@ -31,8 +31,18 @@ const int16_t *af_visual_data(void);
 const uint16_t *af_visual_bins(void);
 float vf_get(unsigned);
 int vf_set(unsigned,float);
+unsigned vf_lock_mask(unsigned);
+float vf_lock_get(unsigned,unsigned);
+int vf_lock_set(unsigned,unsigned,float,int);
+int vf_record(unsigned);
+int vf_edit_param(unsigned,float);
+float vf_edit_get(unsigned);
 unsigned vf_step(unsigned);
 int vf_set_step(unsigned,unsigned);
 unsigned vf_setting(unsigned);
 int vf_set_setting(unsigned,unsigned);
+unsigned vf_preset_count(void);
+const char *vf_preset_name(unsigned);
+int vf_preset_load(unsigned);
+unsigned vf_preset_loaded(void);
 #endif

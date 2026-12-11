@@ -1,5 +1,9 @@
 # FMMI controls
 
+**REC** arms selected-lane motion recording. Hold a SEQ pad: K1 note, K2
+parameter, K3 lock value, K4 left clear one lock, K5 left clear all step locks;
+faders lock ADSR. See [Automation](AUTOMATION.md) for recording and save behavior.
+
 PARA opens sound banks; Left/Right switches banks. Hold Shift while turning a
 sound knob for fine adjustment. Faders F1–F4 are Attack, Decay, Sustain, Release
 in PARA and the envelope view (Shift + Pad 5). ADSR uses desktop 0–127 values;
@@ -7,7 +11,7 @@ attack/decay/release map to 0–2 seconds.
 
 | Knob | Bank 1 | Bank 2 |
 |---|---|---|
-| K1 | Carrier waveform | Feedback, 0–2000 |
+| K1 | Carrier waveform | Feedback, 0.00–1.00 |
 | K2 | Carrier Hz, 10–20000 | Drive, 0–100% |
 | K3 | Carrier detune, ±1200 cents | Output, 0–150% |
 | K4 | Modulator waveform | Step probability, 0–100% |
@@ -16,9 +20,15 @@ attack/decay/release map to 0–2 seconds.
 | K7 | Modulator detune, ±1200 cents | Inactive |
 | K8 | FM index, 0–3000 Hz | Inactive |
 
-Keyboard and sequence notes replace carrier Hz with note pitch. Each triggered
-voice snapshots sound/ADSR values: edits and randomization affect subsequent
-notes. Pitch bend is live ±2 semitones; mod wheel sets the next notes' FM index.
+Feedback uses 0.01 knob increments, or 0.001 with Shift, in both PARA and the
+modulation view. Its readout shows two decimals, or three while Shift is held.
+This is the actual feedback gain before the FM index, not a scaled 0–2000 value.
+Legacy browser projects cap feedback above 1 at 1; fractional values are retained.
+Factory presets with feedback were reduced in proportion to the new range.
+
+Keyboard and sequence notes replace carrier Hz with note pitch. Sound/ADSR edits
+and randomization update sounding voices on the next block, preserving note pitch.
+Pitch bend is live ±2 semitones; mod wheel changes FM index on sounding voices too.
 Hold (Shift + REPEAT) retains released keys until disabled; sustain also works.
 
 FX: K1 distortion, K2 chorus, K3 delay send, K4 reverb send, K5 track level,
@@ -88,27 +98,31 @@ Pad 16) opens the visualizer; Left/Right switches oscilloscope, spectrum and
 vectorscope. It shows the final output after effects and master.
 
 
-## Presets
+## Patch banks and saving
 
-**PATCH** (or Home Pad 9) opens the factory preset browser without changing the
-sound. Left/Right or K1 selects; Pad 1 (or PATCH again) asks to load and Pad 2
-returns Home. On the confirmation screen **Pad 1 or PARA loads** and **Pad 2 or
-Left cancels**. Home shows the last loaded preset's name.
+PATCH (or Home Pad 9) opens the selected bank without changing sound. Pad 1
+loads, Pad 2 returns Home, Pad 3 saves, and Pad 4 selects a bank. On the bank
+screen, Pads 1–4 select Factory 1–4 and Pads 9–12 select User 1–4. Each bank has
+16 patches. Left/Right or K1 moves within that bank and stops at its first/last
+patch. Pad 1 or PARA confirms a load/save; Pad 2 or Left cancels.
 
-Loading replaces all sound/ADSR values, the FX row and mono/poly mode, and
-releases sounding voices. Presets marked **SEQ** (confirmation reads LOAD PRESET
-+ SEQ?) also replace all eight lanes, their pattern repeating across the 128-step
-loop, and set the tempo. Transport, Hold, randomization mask, master and the
-voice limit are not changed. Edits after loading are not saved back to the
-preset; use browser project export to keep them. There is no device saving yet.
+Factory banks are read-only: Save from a factory bank opens user-bank selection.
+Choose a user bank, choose a destination patch, then press Pad 3 and confirm.
+Bank 1 preserves the original base sounds; all 64 arrangements now include locks,
+and previously sound-only entries gained sequences. Banks 2–4 are Industrial, Ambient
+and Techno/Trance, each with 16 sounds and individual 128-step sequences.
+All factory patches replace sound, sequence, automation and tempo after warning.
+Transport stays unchanged. See [Factory banks](FACTORY_BANKS.md) for the catalog.
 
-| # | Preset | | # | Preset |
-|---|---|---|---|---|
-| 1 | INIT FM (startup sound) | | 9 | SYNC LEAD (mono, glide) |
-| 2 | DX E.PIANO | | 10 | GROWL MONO (mono, glide) |
-| 3 | GLASS BELL | | 11 | PLUCK ARP (SEQ, 118 BPM) |
-| 4 | TUBULAR | | 12 | METAL GRID (SEQ, 124 BPM) |
-| 5 | SOLID BASS (mono) | | 13 | NIGHT CHORDS (SEQ, 96 BPM) |
-| 6 | FM BRASS | | 14 | ACID FM (SEQ, 128 BPM) |
-| 7 | DRAWBAR ORGAN | | 15 | BELL CASCADE (SEQ, 90 BPM) |
-| 8 | HOLLOW PAD | | 16 | KALIMBA WALK (SEQ, 105 BPM) |
+User patches store sound parameters, all seven FX settings and randomization
+masks. FMMI additionally stores mono/poly mode and voice limit. User sound loading
+preserves sequencer notes, tempo, transport, master level and performance gates.
+Storage failure or an empty/corrupt patch leaves the current sound unchanged.
+A save is reported successful only after storage commits.
+
+Browser user banks use engine-specific IndexedDB and remain separate from device
+banks. Export project still saves the complete browser project, including its
+sequence. Device storage is isolated by firmware; switching firmware does not
+share user patches between engines. If an existing device region is not blank,
+use [Device storage setup](../web/provision.html) to back it up and explicitly
+initialize this firmware's storage. Normal Save never silently erases foreign data.
