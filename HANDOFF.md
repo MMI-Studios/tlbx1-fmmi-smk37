@@ -1,5 +1,11 @@
 # FMMI firmware handoff — 2026-12-01
 
+## Patch storage (2026-12-12)
+
+Saves now abort on flash read errors during either A/B selection. Native
+bank tests passed with faults at every read before erase. Rebuild and review
+packages before device testing. No hardware was flashed.
+
 ## FMMI step locks and motion recording (2026-12-10)
 
 Implemented selected-lane, step-quantized parameter recording and 15-field step

@@ -12,7 +12,7 @@ unrecorded release dates are assigned. SMK-37_984 is the update identity.
 - Added genre labels and explicit sound/sequence/tempo replacement warnings. Loading a factory patch preserves the current transport state.
 - Added PATCH Pad 4 bank selection: Pads 1–4 select factory banks and Pads 9–12 select user banks. Left/Right and K1 stay within the selected 16-patch bank.
 - Added confirmed user sound Save/Load on hardware and in separate browser-local banks. Sound parameters, FX and masks are saved without replacing sequencer data. Factory banks stay read-only; Save directs users to a user bank.
-- Added guarded device-storage setup with backup and explicit initialization for nonblank storage; normal Save does not erase unowned data. Save status follows durable commit, and failed/corrupt loads preserve the current sound.
+- Added guarded device-storage setup with backup and explicit initialization for nonblank storage; normal Save does not erase unowned data. Save status follows durable commit, and failed/corrupt loads preserve the current sound. A failed read of either storage copy now stops the save before erasing any patches.
 - Reduced feedback from 0–2000 to 0–1 without expanding it back inside the DSP. Knobs use 0.01 increments or 0.001 with Shift in PARA and modulation views; the display shows two decimals normally and three while Shift is held.
 - Bounded feedback randomization and reduced factory-preset feedback values to the new range. Legacy browser projects still load, with feedback above 1 capped at 1; already-valid fractional amounts are preserved.
 
