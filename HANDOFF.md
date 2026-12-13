@@ -1,5 +1,12 @@
 # FMMI firmware handoff — 2026-12-01
 
+## Firmware release automation (2026-12-13)
+
+Added release branch PR builds and tag-matched GitHub Release uploads.
+Local SMK builds and offline packaging passed. Workflow YAML and portable
+hashes checked locally. Configure SMK37_V016_URL and verify the first hosted
+run. No releases published or hardware flashed.
+
 ## Patch storage (2026-12-12)
 
 Saves now abort on flash read errors during either A/B selection. Native
