@@ -11,8 +11,18 @@ static void(*job_fn)(void*);static void*job_ctx;
 static int sync_submit(void(*f)(void*),void*c){job_fn=f;job_ctx=c;return 1;}
 static int sync_join(void){job_fn(job_ctx);return 1;}
 static void bounded(void){for(unsigned i=0;i<64;i++)assert(audio[i]>=-24576&&audio[i]<=24576);}
-int main(void){
+#include "patch_banks_test.h"
+#include "automation_test.h"
+int main(void){patch_banks_test();automation_test();
  fe_init(&e);fe_render(&e,audio,32);for(unsigned i=0;i<64;i++)assert(!audio[i]);
+ /* Feedback is a unitless 0..1 gain, including live edits and fine encoders. */
+ assert(fe_max[FE_FB]==1);assert(fe_set(&e,FE_FB,.65f));
+ fe_on(&e,60,60);assert(fe_set(&e,FE_FB,.125f));assert(e.v[0].p[FE_FB]==.125f);
+ assert(!fe_set(&e,FE_FB,1.01f));assert(!fe_set(&e,FE_FB,-.01f));
+ assert(!fe_set(&e,FE_FB,NAN));assert(!fe_set(&e,FE_FB,INFINITY));
+ af_init();tap(AC_PARA);tap(AC_RIGHT);af_encoder(0,1);assert(fabsf(vf_get(FE_FB)-.01f)<1e-6f);
+ af_button(AC_SHIFT,1,0);af_encoder(0,1);af_button(AC_SHIFT,0,0);assert(fabsf(vf_get(FE_FB)-.011f)<1e-6f);
+ fe_init(&e);
  for(unsigned w=0;w<4;w++)for(unsigned i=0;i<1000;i++){float p=i/1000.f,expected=w==0?sinf(6.28318530718f*p):w==1?1-4*fabsf(p-.5f):w==2?2*p-1:p<.5f?1:-1;assert(fabsf(fe_wave(w,p)-expected)<.00003f);}
  /* Desktop equation comparison: phase advances before waveform, feedback uses
   * the previous raw carrier, FM index is Hz, not phase modulation. */
@@ -33,14 +43,14 @@ int main(void){
  /* Factory presets: PATCH browses without changing the sound; Pad 1 asks,
   * Pad 1 or PARA confirms, Pad 2 or Left cancels. Every preset loads exactly. */
  for(unsigned i=0;i<FP_COUNT;i++){const fp_preset*f=&fp_presets[i];af_init();vf_set_step(5,61);float before=vf_get(FE_INDEX);
-  tap(AC_PATCH);assert(af_control_get(0)==9);af_encoder(0,(int)i);af_draw();assert(ac_display_count()<=64);assert(vf_get(FE_INDEX)==before);
+  tap(AC_PATCH);assert(af_control_get(0)==9);af_patch_select(i);af_draw();assert(ac_display_count()<=64);assert(vf_get(FE_INDEX)==before);
   af_pad(0,1);af_pad(0,0);assert(af_control_get(0)==10);af_draw();assert(ac_display_count()<=64);
   if(i&1)tap(AC_PARA);else{af_pad(0,1);af_pad(0,0);}assert(af_control_get(0)==9);
   for(unsigned p=0;p<FE_COUNT;p++)assert(vf_get(p)==f->param[p]);
   for(unsigned k=0;k<VF_FX_COUNT;k++)assert(vf_fx_get(k)==f->fx[k]);
   assert(vf_setting(2)==f->poly);
   if(f->seq){assert(vf_setting(0)==f->tempo);for(unsigned l=0;l<8;l++){for(unsigned s=0;s<128;s++)assert(vf_step(l*128+s)==f->seq[l][s%f->length]);}}
-  else{assert(vf_step(5)==61);assert(vf_setting(0)==120);}
+  else{assert(vf_step(0)>0&&vf_step(5)==0);assert(vf_setting(0)==120);}
   af_key(60,100);af_key(64,100);af_key(67,100);tap(AC_PLAY);for(unsigned b=0;b<2000;b++){af_render_q15(audio,32);bounded();}tap(AC_PLAY);af_release();}
  af_init();tap(AC_PATCH);tap(AC_RIGHT);tap(AC_PATCH);assert(af_control_get(0)==10);tap(AC_LEFT);assert(af_control_get(0)==9&&vf_get(FE_LEVEL)==fp_presets[0].param[FE_LEVEL]);
  af_pad(1,1);af_pad(1,0);assert(af_control_get(0)==V_HOME);af_pad(8,1);af_pad(8,0);assert(af_control_get(0)==9);tap(AC_LEFT);af_pad(0,1);af_pad(0,0);af_pad(1,1);af_pad(1,0);assert(af_control_get(0)==9&&vf_get(FE_LEVEL)==fp_presets[0].param[FE_LEVEL]);
