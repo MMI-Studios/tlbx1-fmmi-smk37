@@ -1,5 +1,24 @@
 # Installing FMMI 984
 
+## Candidate 2026-12-16: BUILD 3, USB MIDI to the computer
+
+USB-MIDI moves from endpoint 1 to bulk endpoint 4 (0x84 / 0x04), the layout M-VAVE's
+stock firmware uses: on endpoint 1 nothing the keyboard sent ever reached the
+computer (see
+[animate-firmware/docs/USB_MIDI_OUT_INVESTIGATION.md](../../animate-firmware/docs/USB_MIDI_OUT_INVESTIGATION.md)).
+Same `usb.c` change as SynDRM BUILD 8, which passed the owner's hardware check (MIDI into
+a DAW, Connect and check, saved-data backup and restore, with USB audio on). USB audio
+stays on endpoints 2 and 3; bcdDevice 3.07. The RAM updater is unchanged
+(`smk37-loader.bin` `13678958…`). This updater page also accepts a keyboard running
+SynDRM now. About → BUILD 3. Reproducible; all tests pass. Not yet tested on hardware.
+
+| File | SHA-256 |
+| --- | --- |
+| `fmmi-candidate.bin` (152,184 bytes) | `eebf515b552c5e00c75d8a9f9feacacf8cd251f2aa36fc8d9fa592e821d28140` |
+| `fmmi-update.bin` | `09cee61bc3767a947f0299d5eb07a766dc05f6cc98ff7c640b12d4ccd0a0fbed` |
+| `Fmmi-SMK-37-Pro_984.fwsc` | `40400f358dafa73d44be90192bc578073aca86ecf541d90c834f9a384b419546` |
+| `Fmmi-SMK-37_984.fwsc` | `970cd87846fb8748da0e1e3f76dde5aa66ec8e80e675a72e0b232f6eb95759de` |
+
 ## Candidate 2026-12-09e: About page "BUILD 1" and website
 
 About page: build number on its own line below the version (BUILD 1), website

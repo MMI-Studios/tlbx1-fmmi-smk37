@@ -4,6 +4,17 @@ User-visible changes for the standalone FMMI firmware for SMK-37 Pro.
 Consolidated from the implementation and project records on 2026-12-09; no
 unrecorded release dates are assigned. SMK-37_984 is the update identity.
 
+## [0.2.1] - 2026-12-16
+
+### Fixes
+
+- Migrated USB MIDI streaming to endpoint 4 to correct outbound MIDI communication and device identity responses.
+- Preserved USB audio functionality and the existing device updater.
+- Added SynDRM port recognition across MIDI discovery, loader entry and firmware installation.
+- Updated browser asset versioning to ensure the latest updater modules load.
+- Expanded loader regression coverage for cross-firmware compatibility.
+- Updated the About screen to BUILD 3 and refreshed installation documentation and firmware package references.
+
 ## [0.2.0] - 2026-12-10
 
 - Added per-lane step parameter locks and step-quantized knob/fader motion recording. REC arms the selected lane; touched controls write until disarmed. Manual held-step editing supports individual/all-step lock clearing without deleting the note. Locked voices and their release tails retain their values independently.
