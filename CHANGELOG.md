@@ -4,6 +4,10 @@ User-visible changes for the standalone FMMI firmware for SMK-37 Pro.
 Consolidated from the implementation and project records on 2026-12-09; no
 unrecorded release dates are assigned. SMK-37_984 is the update identity.
 
+## [Unreleased]
+
+- The browser updater now stops when an active updater conflicts with the selected keyboard or multiple updaters are visible. Before installation, it verifies the device identity and requires the original and rediscovered MIDI inputs and outputs to be connected with matching IDs.
+
 ## [0.2.1] - 2026-12-16
 
 ### Fixes
