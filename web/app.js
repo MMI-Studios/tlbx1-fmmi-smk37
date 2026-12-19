@@ -2,7 +2,7 @@
 import {patchStore} from './patch-store.js?v=banks1';
 const patches=patchStore('tlbx-fmmi-patches');
 import {createHardwarePanel} from './hardware.js?v=sim2';
-const SIM={"name": "FMMI", "wasm": "fmmi.wasm", "proc": "fmmi", "file": "fmmi-project.json", "v": "motion1", "master": 4};
+const SIM={"name": "FMMI", "wasm": "fmmi.wasm", "proc": "fmmi", "file": "fmmi-project.json", "v": "devices1", "master": 4};
 const $=id=>document.getElementById(id);let context,node,meta,lastState;
 const status=text=>{$('status').textContent=text;};
 const send=message=>node?.port.postMessage(message);

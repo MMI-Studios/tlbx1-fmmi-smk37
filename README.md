@@ -1,6 +1,14 @@
 # TLBX FMMI for SMK-37 Pro
 
-![Static Badge](https://img.shields.io/badge/Version-0.2.1-orange)
+![Static Badge](https://img.shields.io/badge/Version-0.4.0-orange)
+
+## Switching SMK instruments
+
+The seven instruments share one hardware bank. Back up each older instrument you want to keep while it is running, before the first switch. Confirming storage setup for a different instrument erases previous patches and settings. Compatible updates keep the active bank. Use the [updater](web/update.html) with one keyboard connected. If the port returns late, select **Finish storage setup** after restart. Restore a matching backup and power cycle to reload settings. Browser projects stay on the computer. For a same-instrument upgrade from dedicated storage, use **Move my legacy bank** to preserve that instrument and erase other banks.
+
+## Granulator and G8
+
+Press **Shift + FX** for G8 or **FX → Right → Right** for Granulator. K1 enables each device. Play a chord, turn up K2 for more grains and use K8 to freeze the capture. See [controls](docs/CONTROLS.md#granulator-and-g8). Both devices start bypassed on factory sounds and older user sounds. User patches and browser projects retain the gate pattern, FX routing and Granulator controls. Browser projects also retain the grain budget. Captured audio is temporary. Back up banks before updating because older firmware cannot read sounds saved in the extended format.
 
 ## GitHub firmware releases
 
@@ -63,4 +71,17 @@ Factory banks are read-only: Save from a factory bank opens user-bank selection.
 
 User patches store sound parameters, all seven FX settings and randomization masks. FMMI additionally stores mono/poly mode and voice limit. User sound loading preserves sequencer notes, tempo, transport, master level and performance gates. Storage failure or an empty/corrupt patch leaves the current sound unchanged. A save is reported successful only after storage commits.
 
-Browser user banks use engine-specific IndexedDB and remain separate from device banks. Export project still saves the complete browser project, including its sequence. Device storage is isolated by firmware; switching firmware does not share user patches between engines. If an existing device region is not blank, use [Device storage setup](web/provision.html) to back it up and explicitly initialize this firmware's storage. Normal Save never silently erases foreign data.
+Browser user banks use engine-specific IndexedDB and remain separate from device banks. Export project still saves the complete browser project, including its sequence. Normal Save cannot erase another instrument’s bank.
+
+## Release version
+
+Run `npm run version:sync` to increment the patch version or
+`npm run version:sync -- X.Y.Z` to set a specific version. The command
+updates package.json, the README badge and, inside the TLBX-1 workspace,
+the expected docs release version. Run `npm run version:sync -- --check`
+to check these values without changing them.
+
+The hardware and WASM builds read package.json for **GLOBE → About**.
+Rebuild both after a version change, then package the firmware and refresh
+the docs snapshot. The hosted installer checks the downloaded version.
+Use matching `release/X.Y.Z` and `vX.Y.Z` refs for release builds.

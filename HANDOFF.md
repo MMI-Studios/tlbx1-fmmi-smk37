@@ -1,4 +1,23 @@
-# FMMI firmware handoff — 2026-12-01
+# FMMI firmware handoff
+
+## Audio (2026-12-18)
+
+The grain renderer now tracks active slots and caches pan gains. Check live budget changes and dense playback on hardware.
+Native, storage, WASM device checks and SMK build passed. Packaging pending.
+
+## Vectorscope (2026-12-18)
+
+The display now uses up to 16× automatic vectorscope zoom.
+Native display checks and WASM and SMK builds passed. Verify quiet and
+loud patches on the keyboard next. Updater packages have not been refreshed.
+
+## Granulator and G8 (2026-12-17)
+
+See docs/CONTROLS.md. Native DSP, storage, loader, simulated MIDI discovery,
+WASM worklet, factory, automation and device checks passed. SMK image
+157,596 bytes, resource arena 121,184 bytes. Local offline update 6e267c36
+matched the served bytes. The owner reported that manual testing passed.
+Next measure timing with dense grains and verify hardware patch save and recall.
 
 ## Firmware release automation (2026-12-13)
 

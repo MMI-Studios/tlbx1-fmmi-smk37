@@ -1,5 +1,16 @@
 # Port scope and validation
 
+## Granulator and G8 (2026-12-17)
+
+One 16,384-sample mono capture feeds a stereo grain return after voice
+mixing. G8 gates the blend before or after FX. The devices are shared and
+independent of per-lane locks. Sound records grew from 124 to 174 bytes
+within the 440-byte limit. No change to the grouped storage layout.
+Run node tests/devices_test.mjs after building WASM for device checks.
+Simulator coverage includes eight lanes with different locks, 24 grains
+and G8. The owner reported a manual pass for the device rollout. Hardware
+late-buffer counts, CPU1 timeouts and patch recall were not reported separately.
+
 ## FMMI step locks and motion recording (2026-12-10)
 
 Implemented selected-lane, step-quantized parameter recording and 15-field step
