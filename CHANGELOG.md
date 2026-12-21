@@ -2,6 +2,14 @@
 
 User-visible changes for the standalone FMMI firmware for SMK-37 Pro. Consolidated from the implementation and project records on 2026-12-09; no unrecorded release dates are assigned. SMK-37_984 is the update identity.
 
+## [0.4.1] - 2026-12-19
+
+- Added a two-pass restore that checks the backup before writing, verifies each sector and commits bank ownership last. Retry an interrupted restore with the updated updater and matching firmware.
+- Protected legacy saves during setup. The updater now saves persistent audio with the running instrument’s patches and settings. Complete restores reproduce every audio slot. Older patch-only backups leave audio unchanged.
+- Improved USB MIDI recovery and updater port selection during reconnects.
+- Fixed G8 smoothing so bypass returns to unity gain.
+- Added validation for stored mode values.
+
 ## [0.4.0] - 2026-12-19
 
 - Added USB MIDI access to read, replace and clear individual user patches from the Library Manager.
