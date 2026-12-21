@@ -33,11 +33,11 @@ static int restore(unsigned n){
  for(unsigned i=0;i<PARAMS;i++){float v=getfloat(i);if(!(v>=fe_min[i]&&v<=fe_max[i]))return 0;}
  for(unsigned i=0;i<7;i++){int32_t v=(int32_t)read32(12+PARAMS*4+i*4);if(v<(i==5?-64:0)||v>(i==5?63:127))return 0;}
  if(read32(12+PARAMS*4+28)>65535||read32(12+PARAMS*4+32)>1||read32(12+PARAMS*4+36)<1||read32(12+PARAMS*4+36)>8|| (getfloat(FE_MODE)==1&&getfloat(FE_MOD)>16))return 0;
- vf_set(FE_MODE,0);
  if(n==PAYLOAD){
   for(unsigned i=0;i<4;i++)if(!device_valid(i,data[DEV_AT+i]))return 0;
   for(unsigned i=0;i<14;i++)if(!device_valid(68+i,data[DEV_AT+36+i]))return 0;
  }
+ vf_set(FE_MODE,0);
  device_reset();
  if(n==PAYLOAD){
   for(unsigned i=0;i<4;i++)vf_set_setting(8+i,data[DEV_AT+i]);

@@ -1,5 +1,13 @@
 # FMMI firmware handoff
 
+## 2026-12-19 bug fixes
+
+Use the updated local updater with the matching firmware for two-pass restore.
+Storage recovery, MIDI reconnect handling and G8 bypass changed. Local storage,
+simulated restore, WASM and SMK builds and offline packaging passed. Hardware
+checks remain open. Back up saves and export user audio separately before
+testing migration and reconnect on a spare keyboard.
+
 ## Audio (2026-12-18)
 
 The grain renderer now tracks active slots and caches pan gains. Check live budget changes and dense playback on hardware.

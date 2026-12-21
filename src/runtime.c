@@ -80,6 +80,7 @@ static unsigned held(void){unsigned n=0;for(unsigned s=0;s<2;s++)for(unsigned k=
 static void gate(void){if(!hold&&!sustain)for(unsigned i=0;i<FE_VOICES;i++){unsigned owner=engine.v[i].owner;if(owner<256&&!keys[owner/128][owner%128])fe_off(&engine,owner);}}
 void af_init(void){budget=12;devices_reset();fa_reset();recording=write_mask=pad_edited=0;lock_param=FE_INDEX;fe_init(&engine);vf_fx_init();for(unsigned s=0;s<2;s++)for(unsigned k=0;k<128;k++)keys[s][k]=0;for(unsigned i=0;i<1024;i++)steps[i]=0;
  lane=0;poly=1;polyphony=4;view=V_HOME;return_view=V_HOME;buttons=pads=global_page=0;master=127;edit_pad=16;bank=page=shift=hold=sustain=playing=selected=position=elapsed=seq_gate=0;tempo=120;mask=(1u<<FE_COUNT)-1;mask&=~((1u<<FE_LEVEL)|(1u<<FE_FREQ));rng=0x56eed;octave=0;preset=loaded=visual=shift_used=dirty=0;step_frames=FE_RATE*60/tempo/4;af_visual_reset();af_patch_reset();}
+void af_reset_controls(void){shift=buttons=pads=0;edit_pad=16;}
 void af_release(void){gr_reset();for(unsigned s=0;s<2;s++)for(unsigned k=0;k<128;k++)keys[s][k]=0;hold=sustain=seq_gate=playing=recording=write_mask=0;fe_release(&engine);}
 /* USB MIDI device settings (Global MIDI page; not saved, defaults at power-on):
  * send CHANNEL 1-16, MIDI CLOCK (0 internal; 1 MIDI in: one sixteenth step per 6
